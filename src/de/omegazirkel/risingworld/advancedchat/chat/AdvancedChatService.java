@@ -1,0 +1,283 @@
+package de.omegazirkel.risingworld.advancedchat.chat;
+
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import de.omegazirkel.risingworld.OZAdvancedChat;
+import de.omegazirkel.risingworld.OZTools;
+import de.omegazirkel.risingworld.advancedchat.PluginSettings;
+import de.omegazirkel.risingworld.tools.ExternalDataConsent;
+import de.omegazirkel.risingworld.tools.ExternalDataConsent.Purpose;
+import de.omegazirkel.risingworld.tools.ExternalDataConsent.Status;
+import de.omegazirkel.risingworld.tools.I18n;
+import de.omegazirkel.risingworld.tools.privacy.PlayerErasureService;
+import net.risingworld.api.Server;
+import net.risingworld.api.database.WorldDatabase;
+import net.risingworld.api.events.player.PlayerChatEvent;
+import net.risingworld.api.objects.Player;
+
+public final class AdvancedChatService {
+    private static final String FEATURE = "advancedChat";
+    private final OZAdvancedChat plugin;
+    private final PluginSettings settings;
+    private final I18n i18n;
+    private final Map<Integer, Long> nextWebSend = new java.util.HashMap<>();
+    private final Map<Integer, ChatIdentity> onlineIdentities = new java.util.HashMap<>();
+    private AutoCloseable feature;
+    private AutoCloseable consent;
+    private AutoCloseable chatDecision;
+    private AutoCloseable managerDecision;
+    private AutoCloseable erasure;
+    private boolean running;
+    private boolean conflict;
+    private int tickNumber;
+    private String previousStatus;
+
+    public AdvancedChatService(OZAdvancedChat plugin, PluginSettings settings, I18n i18n) {
+        this.plugin = plugin;
+        this.settings = settings;
+        this.i18n = i18n;
+    }
+
+    public void enable() {
+        running = true;
+        consent = ExternalDataConsent.registerPurpose(Purpose.ADVANCED_CHAT, this::operational, false);
+        chatDecision = ExternalDataConsent.registerDecisionListener(Purpose.ADVANCED_CHAT, this::decisionChanged);
+        managerDecision = ExternalDataConsent.registerDecisionListener(Purpose.MANAGER, this::decisionChanged);
+        erasure = PlayerErasureService.register("advanced-chat", request -> {
+            invalidate(request.playerDbId());
+            return true;
+        });
+        tick();
+    }
+
+    public void disable() {
+        running = false;
+        close(feature);
+        feature = null;
+        close(consent);
+        close(chatDecision);
+        close(managerDecision);
+        close(erasure);
+        nextWebSend.clear();
+        onlineIdentities.clear();
+    }
+
+    private static void close(AutoCloseable registration) {
+        if (registration == null) return;
+        try { registration.close(); }
+        catch (Exception ex) { OZAdvancedChat.logger().warn("Advanced Chat registration cleanup failed"); }
+    }
+
+    private void tick() {
+        if (!running) return;
+        reconcile();
+        String status = status();
+        if (!status.equals(previousStatus)) {
+            OZAdvancedChat.logger().info("Advanced Chat state: " + status);
+            previousStatus = status;
+        }
+        if ("ready".equals(status)) {
+            for (Player player : Server.getAllPlayers()) {
+                onOnlinePlayer(player);
+            }
+            if (++tickNumber % 15 == 0) {
+                onlineIdentities.keySet().removeIf(id -> Server.getPlayerByDbID(id) == null);
+                long now = System.nanoTime();
+                nextWebSend.values().removeIf(deadline -> now >= deadline);
+            }
+        }
+        plugin.executeDelayed(1, this::tick);
+    }
+
+    public void reconcile() {
+        conflict = settings.enabled && PublicChatRouting.discordOwnership(plugin) == PublicChatRouting.DiscordOwnership.CONFLICT;
+        boolean offer = running && settings.enabled && !conflict && PublicChatRouting.serverChatEnabled();
+        if (offer && feature == null) feature = OZTools.registerGameConnectorRequest(FEATURE, this::request);
+        if (!offer && feature != null) {
+            close(feature);
+            feature = null;
+        }
+    }
+
+    public boolean operational() {
+        return running && settings.enabled && feature != null && PublicChatRouting.serverChatEnabled()
+                && PublicChatRouting.discordOwnership(plugin) == PublicChatRouting.DiscordOwnership.AVAILABLE
+                && OZTools.isGameConnectorFeatureReady(FEATURE);
+    }
+
+    public String status() {
+        if (conflict) return "conflict";
+        if (operational()) return "ready";
+        return settings.enabled ? "waiting" : "disabled";
+    }
+
+    public void onSpawn(Player player) {
+        reconcile();
+        if (conflict && player.isAdmin() && !player.hasAttribute("ozadvancedchat.conflictNotice")) {
+            player.setAttribute("ozadvancedchat.conflictNotice", true);
+            player.sendTextMessage(i18n.get("tc.chat.conflict", player));
+        }
+        if (operational()) onOnlinePlayer(player);
+    }
+
+    public void onDisconnect(Player player) {
+        onlineIdentities.remove(player.getDbID());
+    }
+
+    private void onOnlinePlayer(Player player) {
+        if (!player.isConnected()) return;
+        ExternalDataConsent.notifyPending(player, Purpose.ADVANCED_CHAT, plugin.getDescription("name"),
+                i18n.get("tc.chat.consent", player));
+        if (!ExternalDataConsent.isGranted(player, Purpose.ADVANCED_CHAT)) return;
+        ChatIdentity identity = ChatIdentity.of(player);
+        ChatIdentity previous = onlineIdentities.put(identity.playerId(), identity);
+        if (previous != null && !previous.characterName().equals(identity.characterName())) {
+            invalidate(identity.playerId());
+        }
+    }
+
+    private void decisionChanged(int playerId, Status decision) {
+        if (decision != Status.ACCEPTED) invalidate(playerId);
+    }
+
+    private void invalidate(int playerId) {
+        onlineIdentities.remove(playerId);
+        JsonObject event = new JsonObject();
+        event.addProperty("kind", "invalidate");
+        event.addProperty("playerId", playerId);
+        if (operational() && !OZTools.publishGameConnectorEvent(FEATURE, event)) {
+            // A feature withdrawal invalidates backend data when a revocation cannot be delivered.
+            close(feature);
+            feature = null;
+        }
+    }
+
+    public void onChat(PlayerChatEvent event) {
+        if (event.isCancelled() || !operational()) return;
+        Player player = event.getPlayer();
+        String raw = PublicChatRouting.publicMessage(plugin, player, event.getChatMessage());
+        if (raw == null) return;
+        event.setCancelled(true);
+        if (!PublicChatRouting.canSend(player)) return;
+        if (!ExternalDataConsent.isGranted(player, Purpose.ADVANCED_CHAT)) {
+            player.sendTextMessage(i18n.get("tc.chat.consent", player));
+            return;
+        }
+        String content = ChatText.content(raw, PublicChatRouting.canUseRichText(player));
+        if (content == null) {
+            if (!raw.isBlank()) player.sendTextMessage(i18n.get("tc.chat.invalid", player));
+            return;
+        }
+        ChatIdentity identity = ChatIdentity.of(player);
+        JsonObject message = message(identity, UUID.randomUUID().toString(), content, "game");
+        JsonObject eventData = new JsonObject();
+        eventData.addProperty("kind", "message");
+        eventData.add("message", message);
+        broadcast(identity, content, false);
+        if (!OZTools.publishGameConnectorEvent(FEATURE, eventData)) {
+            player.sendTextMessage(i18n.get("tc.chat.unconfirmed", player));
+        }
+    }
+
+    private JsonObject request(JsonObject input) {
+        if (!operational()) return status("unavailable");
+        String action = string(input, "action");
+        if ("presence".equals(action)) return presence();
+        if (!"access".equals(action) && !"send".equals(action)) return status("invalid");
+        String steamId = string(input, "steamId");
+        if (!steamId.matches("[0-9]{17}") || Server.isPlayerBanned(steamId)) return status("membership");
+
+        Player player = Server.getPlayerByUID(steamId);
+        boolean online = player != null && player.isConnected();
+        ChatIdentity identity;
+        try {
+            identity = online ? ChatIdentity.of(player)
+                    : ChatIdentity.lookup(plugin.getWorldDatabase(WorldDatabase.Target.Players), steamId);
+        } catch (SQLException ex) {
+            return status("unavailable");
+        }
+        if (identity == null || identity.playerId() <= 0 || identity.characterName().isBlank()) return status("membership");
+        if (!ExternalDataConsent.isGranted(identity.playerId(), Purpose.MANAGER)) return status("manager_consent");
+        if (!ExternalDataConsent.isGranted(identity.playerId(), Purpose.ADVANCED_CHAT)) return status("chat_consent");
+
+        boolean canSend = online && PublicChatRouting.canSend(player);
+        if ("access".equals(action)) {
+            JsonObject response = status("authorized");
+            response.add("player", identity.json());
+            response.addProperty("canSend", canSend);
+            return response;
+        }
+        if (!canSend) return status("restricted");
+        return send(input, player, identity);
+    }
+
+    private JsonObject send(JsonObject input, Player player, ChatIdentity identity) {
+        String id = string(input, "id");
+        String content = ChatText.content(string(input, "content"), PublicChatRouting.canUseRichText(player));
+        if (!id.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}") || content == null) return status("invalid");
+        long now = System.nanoTime();
+        Long deadline = nextWebSend.get(identity.playerId());
+        if (deadline != null && now < deadline) return status("rate_limited");
+        nextWebSend.put(identity.playerId(), now + 1_000_000_000L);
+        if (!operational()) return status("unavailable");
+        broadcast(identity, content, true);
+        JsonObject response = status("delivered");
+        response.add("message", message(identity, id, content, "web"));
+        return response;
+    }
+
+    private JsonObject presence() {
+        JsonArray players = new JsonArray();
+        for (Player player : Server.getAllPlayers()) {
+            if (player.isConnected() && ExternalDataConsent.isGranted(player, Purpose.ADVANCED_CHAT)) {
+                players.add(ChatIdentity.of(player).json());
+            }
+        }
+        JsonObject response = new JsonObject();
+        response.add("players", players);
+        return response;
+    }
+
+    private void broadcast(ChatIdentity sender, String content, boolean web) {
+        String color = web ? settings.webChatColor : settings.gameChatColor;
+        for (Player recipient : Server.getAllPlayers()) {
+            if (!recipient.isConnected() || !ExternalDataConsent.isGranted(recipient, Purpose.ADVANCED_CHAT)) continue;
+            StringBuilder line = new StringBuilder();
+            if (web) line.append(i18n.get("tc.chat.web", recipient)).append(' ');
+            if (settings.formatChat && settings.languagePrefix) line.append('[').append(sender.language()).append("] ");
+            if (settings.formatChat && settings.groupPrefix && !sender.group().isBlank()) {
+                line.append('[').append(sender.group()).append("] ");
+            }
+            line.append(sender.characterName()).append(": ").append(content);
+            recipient.sendTextMessage(color.isEmpty() ? line.toString() : "<color=" + color + ">" + line + "</color>");
+        }
+    }
+
+    private static JsonObject message(ChatIdentity player, String id, String content, String origin) {
+        JsonObject message = player.json();
+        message.addProperty("id", id);
+        message.addProperty("timestamp", Instant.now().toString());
+        message.addProperty("content", content);
+        message.addProperty("origin", origin);
+        return message;
+    }
+
+    private static JsonObject status(String status) {
+        JsonObject response = new JsonObject();
+        response.addProperty("status", status);
+        return response;
+    }
+
+    private static String string(JsonObject input, String key) {
+        JsonElement element = input.get(key);
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()
+                ? element.getAsString() : "";
+    }
+}

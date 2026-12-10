@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "formatChat": true,
+  "languagePrefix": true,
+  "groupPrefix": false,
+  "enableWelcomeMessage": false,
+  "gameChatColor": "",
+  "webChatColor": ""
+}

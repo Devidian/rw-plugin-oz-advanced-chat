@@ -1,0 +1,106 @@
+{
+  "tc": {
+    "cmd": {
+      "help": "Help:\nAvailable chat commands:\n<color=red>/PH_PLUGIN_CMD status</color> shows plugin infos\n<color=red>/PH_PLUGIN_CMD open</color> opens the plugin menu\n<color=red>/PH_PLUGIN_CMD help</color> shows this help\n\n<color=yellow>Tip:</color> Bind the command <color=red>/PH_PLUGIN_CMD open</color> to a mouse button or keyboard key.",
+      "status": "🔎 Plugin Status\n➡️ Plugin version: PH_VERSION\n➡️ Installed languages: PH_LANG_AVAILABLE\n➡️ Your language: PH_LANGUAGE\n➡️ Used language: PH_USEDLANG\n➡️ Translated by: Devidian"
+    },
+    "data": {
+      "desc": "Here you can view stored player data for PH_PLUGIN_NAME.",
+      "empty": "No stored player data is available for this plugin yet.",
+      "title": "Saved Data for PH_PLUGIN_NAME"
+    },
+    "err": {
+      "cmd": {
+        "unknown": "Unknown command. Type <color=red>/PH_PLUGIN_CMD help</color> for help."
+      }
+    },
+    "msg": {
+      "plugin": {
+        "welcome": "ℹ️ <color=#F00000>PH_PLUGIN_NAME</color> | <color=#F0F000>vPH_PLUGIN_VERSION</color> | <color=#C0C0C0>/PH_PLUGIN_CMD</color> | loaded!"
+      }
+    },
+    "settings": {
+      "desc": "Here you can adjust the player-facing settings for PH_PLUGIN_NAME.",
+      "empty": "No player settings are available for PH_PLUGIN_NAME yet.",
+      "title": "Plugin Settings for PH_PLUGIN_NAME"
+    },
+    "setting": {
+      "enablewelcomemessage": {
+        "desc": "If true, this plugin sends a welcome message when a player joins.",
+        "label": "Welcome message"
+      },
+      "logging": {
+        "desc": "Logging output and verbosity.",
+        "label": "Logging"
+      },
+      "loglevel": {
+        "desc": "Controls plugin logging verbosity.",
+        "label": "Log level"
+      },
+      "playermessages": {
+        "desc": "Messages sent directly to players by this plugin.",
+        "label": "Player messages"
+      },
+      "reloadonchange": {
+        "desc": "If true, this plugin reloads settings when settings.properties changes.",
+        "label": "Reload on change"
+      },
+      "runtime": {
+        "desc": "Runtime reload and maintenance behavior.",
+        "label": "Runtime"
+      },
+      "chat": {
+        "label": "Public chat",
+        "desc": "Manager connection and chat formatting."
+      },
+      "enabled": {
+        "label": "Enable chat",
+        "desc": "Connect public server chat to Manager."
+      },
+      "formatchat": {
+        "label": "Format chat",
+        "desc": "Enable optional prefixes."
+      },
+      "languageprefix": {
+        "label": "Language prefix",
+        "desc": "Show the sender’s language."
+      },
+      "groupprefix": {
+        "label": "Group prefix",
+        "desc": "Show the sender’s group."
+      },
+      "gamechatcolor": {
+        "label": "Game chat color",
+        "desc": "In-game hex color (#RRGGBB or #RGB). Leave empty to use the standard color."
+      },
+      "webchatcolor": {
+        "label": "Web chat color",
+        "desc": "In-game hex color (#RRGGBB or #RGB). Leave empty to use the standard color."
+      }
+    },
+    "advancedchat": {
+      "info": {
+        "panel": {
+          "info": "<b>PH_PLUGIN_NAME</b>\nVersion PH_PLUGIN_VERSION\nCommand /PH_PLUGIN_CMD\nPublic server chat with Rising World Manager.",
+          "status": "Chat status PH_CHAT_STATUS\nWelcome message PH_WELCOME_MESSAGE"
+        }
+      }
+    },
+    "chat": {
+      "info": "Information and status",
+      "consent": "Public server chat requires your Advanced Chat permission. Open /ozt privacy to manage your choice.",
+      "conflict": "Advanced Chat is unavailable because the Discord bot is active or its state is unknown.",
+      "web": "[Web]",
+      "invalid": "This message could not be processed. Messages can contain up to 400 characters.",
+      "unconfirmed": "Delivery to Manager could not be confirmed.",
+      "status": {
+        "ready": "Connected",
+        "waiting": "Waiting for Manager",
+        "conflict": "DiscordConnect has priority",
+        "disabled": "Disabled"
+      },
+      "title": "Advanced Chat",
+      "privacy": "Manage chat consent"
+    }
+  }
+}
