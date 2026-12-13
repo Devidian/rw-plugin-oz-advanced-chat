@@ -1,44 +1,73 @@
 # OZ Advanced Chat
 
-OZ Advanced Chat connects the public Rising World server chat to the Rising
-World Manager. It uses the authenticated OZ Tools GameConnector and the
-Manager's browser WebSocket endpoint.
+OZ Advanced Chat formats native chat and optionally connects the public
+server channel to Rising World Manager through the OZ Tools GameConnector.
+Discord Connect, Global Intercom and Player Factions are optional.
 
 ## Setup
 
 - Build with Java 25, Maven and the bundled Rising World PluginAPI 0.9.4.
-- Install OZ Tools 0.33.0 or later and use a Manager backend and frontend with Advanced Chat support.
-- Enable the GameConnector in OZ Tools and set `enabled` in the current
-  world’s Advanced Chat settings. The default is disabled.
-- DiscordConnect can remain installed with its bot explicitly disabled. An
-  active or indeterminate bot configuration takes precedence during outages
-  and reconnects. Upgrade DiscordConnect to a build exposing its ownership
-  state when both plugins are installed.
-- Use `/ac open` for the radial menu, `/ac status` for status and
-  `/ozt privacy` to manage consent.
+- Install OZ Tools 0.36.0 or later.
+- To connect Manager Chat, enable GameConnector in OZ Tools and set `enabled`
+  in the current world's Advanced Chat settings. The connection defaults to
+  disabled. Local formatting works independently of the connection.
+- Use `/ac open` for the radial menu, `/ac status` for Manager Chat status,
+  and `/ozt privacy` to manage consent.
 
-The admin settings control optional chat formatting, language and group
-prefixes. The group prefix defaults to off. Set `gameChatColor` and
-`webChatColor` to an optional hex color such as `#34ABEF` or `#0AF` for
-game-origin and web-origin messages in the game. Existing world settings
-take precedence over the defaults. Web messages always carry a localized
-web origin label in the game. Game chat needs Advanced Chat consent. Web
-access additionally requires verified Steam authentication, membership
-on the selected server and Manager consent.
+## Channels
 
-## Compatibility
+| Prefix | Destination |
+| --- | --- |
+| `!` | The server's public channel |
+| `$` | Members of the sender's current faction |
+| `§` | Discord with Advanced Chat priority and an available Discord route |
+| `#` | The player's Intercom default with Advanced Chat priority and an available Intercom route |
+| `##id` | Select that Intercom default, with optional text |
 
-The plugin API exposes resolved native and area permissions for connected
-players. Sending from the web requires a connected character with a current
-chat permission. The server verifies offline membership and character names
-against its player database. An offline character’s automatic language can
-be unknown. Private messages and commands use separate game events. Public
-chat is distinguished from Global Intercom using its routing predicate.
-Other plugins adding channels or implementing moderation after this listener
-need a compatible routing or moderation interface. Keep optional OZ Events
-chat journaling disabled where Advanced Chat operates. Native game logging
-follows the game server settings.
+`chatPriority` defaults to off. Switch it on to send and display registered
+Discord and Intercom messages through Advanced Chat. Both integrations keep
+their existing native behavior with priority off. A live standalone Discord
+route still receives its native inputs when its bridge registration is
+unavailable. The local, faction and integration prefixes are configurable.
+Prefixes must be unique and the longest matching prefix wins. Invalid or
+duplicate settings in the world file restore the default prefix set.
 
-The installed world, consent settings and roles stay authoritative through
-reloads. Disable Advanced Chat, remove the Manager capability or interrupt the
-connector to return to native chat.
+Under Advanced Chat player settings, **Remember my last chat channel** is
+off by default. When on, an explicit successful selection becomes the
+destination of the next unprefixed message. Enter `!` with optional text
+to select the public channel. A remembered channel that becomes unavailable
+or denies access consumes the pending message and switches the player back
+to local chat. Faction chat requires current membership and is visible only
+to connected members of that same faction.
+
+## Formatting and consent
+
+Use native color pickers with previews for game, web and faction chat.
+In game, the selected color ends at the colon after the sender. The message body stays white, including when the sender uses inline color tags.
+Configure optional language and group prefixes. Origin indicators default to
+🌍 for web messages in the game, 🕹️ for game messages in Manager, 📢 for
+Discord, 📡 with the Intercom channel, and 🛜 for faction chat. Disable
+`originIndicators` to hide the indicators for Advanced Chat delivery.
+
+When Manager Chat is connected, public chat sending and receiving require
+Advanced Chat consent. Web access additionally requires verified Steam
+authentication, membership on the selected server and Manager consent.
+Discord and Intercom continue to enforce their own consent and access rules.
+Faction messages stay in the game.
+
+## Native UI and moderation
+
+The bundled 0.9.4 API and the public documentation expose methods to show,
+focus, prefill or hide native chat and an event for submitted messages. A
+native chat-open event, input bounds and a way to attach controls beside the
+input are unavailable. Channel selection uses prefixes. See the [Player API](https://javadoc.rising-world.net/latest/net/risingworld/api/objects/Player.html)
+and the [chat event API](https://javadoc.rising-world.net/latest/net/risingworld/api/events/player/PlayerChatEvent.html).
+
+The plugin enforces the resolved native and area chat permissions.
+Sending from Manager requires a connected character with a current chat
+permission. Offline membership and character names are verified through the
+player database. An offline character's automatic language can be unknown.
+Private messages and commands use separate game events. Third-party plugins
+adding channels or moderation require compatible event handling. Keep
+optional OZ Events chat journaling disabled where Advanced Chat operates.
+Native game logging follows the game server settings.

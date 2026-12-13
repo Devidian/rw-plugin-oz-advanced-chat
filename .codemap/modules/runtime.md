@@ -1,9 +1,12 @@
-# Lifecycle, player events, configuration and UI examples
+# Lifecycle, player events, configuration and UI
 <!-- codemap-id: rw-plugin-oz-advanced-chat/runtime -->
 
 ## Responsibility
 
-Lifecycle, player events, configuration and UI. Adapt the supplied classes and PluginSettings when creating a plugin. The descriptor entry class is the sole Rising World Listener and delegates to focused classes.
+The descriptor entry class is the sole Rising World Listener and delegates to
+focused classes. `ChatChannels` separates channel selection from delivery.
+Tools player settings store channel preferences. `InGameChat` renders to the
+destination's audience after the destination has been resolved.
 
 ## Source and tests
 
@@ -16,3 +19,7 @@ Lifecycle, player events, configuration and UI. Adapt the supplied classes and P
 See the [repository index](../README.md) for lifecycle, build and cross-repository dependencies.
 
 - [AdvancedChatService](../../src/de/omegazirkel/risingworld/advancedchat/chat/AdvancedChatService.java) gates public chat, evaluates consent and handles connector requests.
+
+- [ChatChannelPreferences](../../src/de/omegazirkel/risingworld/advancedchat/chat/ChatChannelPreferences.java)
+- [InGameChat](../../src/de/omegazirkel/risingworld/advancedchat/chat/InGameChat.java)
+- [ChatChannelsTest](../../src-test/de/omegazirkel/risingworld/advancedchat/chat/ChatChannelsTest.java)

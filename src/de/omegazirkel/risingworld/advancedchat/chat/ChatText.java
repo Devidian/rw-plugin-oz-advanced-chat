@@ -30,6 +30,14 @@ final class ChatText {
         if (plain(text).isBlank()) return null;
         if (!richText) return plain(text);
 
+        return richText(text);
+    }
+
+    static String presentation(String value) {
+        return value == null ? "" : richText(CONTROLS.matcher(value).replaceAll("").strip());
+    }
+
+    private static String richText(String text) {
         Matcher matcher = TAG.matcher(text);
         ArrayDeque<String> tags = new ArrayDeque<>();
         StringBuilder safe = new StringBuilder();

@@ -74,6 +74,7 @@ public final class AdvancedChatPluginRuntime {
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginAdminSettings(
                 new PlayerPluginAdminSettings(pluginName, version, settings::adminSettingsEntries, () -> {
                     settings.initSettings();
+                    chat.configureRouting();
                     chat.reconcile();
                 })));
         OZAdvancedChat.logger().info("✅ " + plugin.getName() + " Plugin is enabled version:" + version);
@@ -92,6 +93,7 @@ public final class AdvancedChatPluginRuntime {
 
     public void reloadSettings(Path settingsPath) {
         settings.initSettings(settingsPath.toString());
+        chat.configureRouting();
         chat.reconcile();
     }
 

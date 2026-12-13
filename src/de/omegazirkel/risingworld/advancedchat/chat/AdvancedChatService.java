@@ -16,6 +16,7 @@ import de.omegazirkel.risingworld.tools.ExternalDataConsent;
 import de.omegazirkel.risingworld.tools.ExternalDataConsent.Purpose;
 import de.omegazirkel.risingworld.tools.ExternalDataConsent.Status;
 import de.omegazirkel.risingworld.tools.I18n;
+import de.omegazirkel.risingworld.tools.bridge.AdvancedChatBridge;
 import de.omegazirkel.risingworld.tools.privacy.PlayerErasureService;
 import net.risingworld.api.Server;
 import net.risingworld.api.database.WorldDatabase;
@@ -27,6 +28,8 @@ public final class AdvancedChatService {
     private final OZAdvancedChat plugin;
     private final PluginSettings settings;
     private final I18n i18n;
+    private final InGameChat display;
+    private final ChatChannels channels;
     private final Map<Integer, Long> nextWebSend = new java.util.HashMap<>();
     private final Map<Integer, ChatIdentity> onlineIdentities = new java.util.HashMap<>();
     private AutoCloseable feature;
@@ -43,10 +46,13 @@ public final class AdvancedChatService {
         this.plugin = plugin;
         this.settings = settings;
         this.i18n = i18n;
+        display = new InGameChat(settings);
+        channels = new ChatChannels(plugin, settings, i18n, display);
     }
 
     public void enable() {
         running = true;
+        configureRouting();
         consent = ExternalDataConsent.registerPurpose(Purpose.ADVANCED_CHAT, this::operational, false);
         chatDecision = ExternalDataConsent.registerDecisionListener(Purpose.ADVANCED_CHAT, this::decisionChanged);
         managerDecision = ExternalDataConsent.registerDecisionListener(Purpose.MANAGER, this::decisionChanged);
@@ -59,6 +65,7 @@ public final class AdvancedChatService {
 
     public void disable() {
         running = false;
+        AdvancedChatBridge.uninstall(plugin);
         close(feature);
         feature = null;
         close(consent);
@@ -96,8 +103,23 @@ public final class AdvancedChatService {
         plugin.executeDelayed(1, this::tick);
     }
 
+    public void configureRouting() {
+        if (!running) return;
+        if (!AdvancedChatBridge.install(plugin, settings.chatPriority, settings.chatPrefixes(),
+                Map.of("discord", settings.discordOriginIndicator, "gi", settings.intercomOriginIndicator,
+                        "gi-select", settings.intercomOriginIndicator), display::render,
+                event -> running && channels.select(event.getPlayer(), event.getChatMessage()) != null)) {
+            OZAdvancedChat.logger().warn("Advanced Chat bridge already has a renderer");
+        }
+    }
+
+    private boolean managerConflict() {
+        return !settings.chatPriority
+                && PublicChatRouting.discordOwnership(plugin) == PublicChatRouting.DiscordOwnership.CONFLICT;
+    }
+
     public void reconcile() {
-        conflict = settings.enabled && PublicChatRouting.discordOwnership(plugin) == PublicChatRouting.DiscordOwnership.CONFLICT;
+        conflict = settings.enabled && managerConflict();
         boolean offer = running && settings.enabled && !conflict && PublicChatRouting.serverChatEnabled();
         if (offer && feature == null) feature = OZTools.registerGameConnectorRequest(FEATURE, this::request);
         if (!offer && feature != null) {
@@ -108,7 +130,7 @@ public final class AdvancedChatService {
 
     public boolean operational() {
         return running && settings.enabled && feature != null && PublicChatRouting.serverChatEnabled()
-                && PublicChatRouting.discordOwnership(plugin) == PublicChatRouting.DiscordOwnership.AVAILABLE
+                && !managerConflict()
                 && OZTools.isGameConnectorFeatureReady(FEATURE);
     }
 
@@ -160,27 +182,61 @@ public final class AdvancedChatService {
     }
 
     public void onChat(PlayerChatEvent event) {
-        if (event.isCancelled() || !operational()) return;
+        if (event.isCancelled() || !running) return;
         Player player = event.getPlayer();
-        String raw = PublicChatRouting.publicMessage(plugin, player, event.getChatMessage());
-        if (raw == null) return;
+        String raw = event.getChatMessage();
+        ChatChannels.Selection selection;
+        try {
+            selection = channels.select(player, raw);
+        } catch (RuntimeException failure) {
+            event.setCancelled(true);
+            player.sendTextMessage(i18n.get("tc.channel.settings_unavailable", player));
+            OZAdvancedChat.logger().warn("Could not read Advanced Chat channel selection");
+            return;
+        }
+        if (selection == null && (usesStandaloneRouting(player, raw)
+                || (!settings.formatChat && settings.gameChatColor.isEmpty() && !operational()))) {
+            return;
+        }
         event.setCancelled(true);
         if (!PublicChatRouting.canSend(player)) return;
-        if (!ExternalDataConsent.isGranted(player, Purpose.ADVANCED_CHAT)) {
+        if (selection != null && !selection.key().equals(ChatChannels.LOCAL)) {
+            channels.deliver(player, selection);
+            return;
+        }
+        if (selection != null) {
+            player.deleteAttribute("gilastch");
+            channels.remember(player, ChatChannels.LOCAL);
+        }
+        sendLocal(player, selection == null ? raw : selection.text());
+    }
+
+    private boolean usesStandaloneRouting(Player player, String raw) {
+        return PublicChatRouting.intercomRoutesNative(plugin, player, raw)
+                || (!AdvancedChatBridge.active("discord") && PublicChatRouting.discordRoutesNative(plugin));
+    }
+
+    private void sendLocal(Player player, String raw) {
+        if (raw.isBlank()) return;
+        String content = ChatText.content(raw, PublicChatRouting.canUseRichText(player));
+        if (content == null) {
+            player.sendTextMessage(i18n.get("tc.chat.invalid", player));
+            return;
+        }
+        boolean manager = operational();
+        if (manager && !ExternalDataConsent.isGranted(player, Purpose.ADVANCED_CHAT)) {
             player.sendTextMessage(i18n.get("tc.chat.consent", player));
             return;
         }
-        String content = ChatText.content(raw, PublicChatRouting.canUseRichText(player));
-        if (content == null) {
-            if (!raw.isBlank()) player.sendTextMessage(i18n.get("tc.chat.invalid", player));
-            return;
-        }
         ChatIdentity identity = ChatIdentity.of(player);
+        display.deliver(identity, content, settings.gameChatColor, null,
+                recipient -> !manager || ExternalDataConsent.isGranted(recipient, Purpose.ADVANCED_CHAT));
+        if (!manager) return;
+
         JsonObject message = message(identity, UUID.randomUUID().toString(), content, "game");
         JsonObject eventData = new JsonObject();
         eventData.addProperty("kind", "message");
         eventData.add("message", message);
-        broadcast(identity, content, false);
         if (!OZTools.publishGameConnectorEvent(FEATURE, eventData)) {
             player.sendTextMessage(i18n.get("tc.chat.unconfirmed", player));
         }
@@ -227,7 +283,8 @@ public final class AdvancedChatService {
         if (deadline != null && now < deadline) return status("rate_limited");
         nextWebSend.put(identity.playerId(), now + 1_000_000_000L);
         if (!operational()) return status("unavailable");
-        broadcast(identity, content, true);
+        display.deliver(identity, content, settings.webChatColor, settings.webOriginIndicator,
+                recipient -> ExternalDataConsent.isGranted(recipient, Purpose.ADVANCED_CHAT));
         JsonObject response = status("delivered");
         response.add("message", message(identity, id, content, "web"));
         return response;
@@ -245,27 +302,14 @@ public final class AdvancedChatService {
         return response;
     }
 
-    private void broadcast(ChatIdentity sender, String content, boolean web) {
-        String color = web ? settings.webChatColor : settings.gameChatColor;
-        for (Player recipient : Server.getAllPlayers()) {
-            if (!recipient.isConnected() || !ExternalDataConsent.isGranted(recipient, Purpose.ADVANCED_CHAT)) continue;
-            StringBuilder line = new StringBuilder();
-            if (web) line.append(i18n.get("tc.chat.web", recipient)).append(' ');
-            if (settings.formatChat && settings.languagePrefix) line.append('[').append(sender.language()).append("] ");
-            if (settings.formatChat && settings.groupPrefix && !sender.group().isBlank()) {
-                line.append('[').append(sender.group()).append("] ");
-            }
-            line.append(sender.characterName()).append(": ").append(content);
-            recipient.sendTextMessage(color.isEmpty() ? line.toString() : "<color=" + color + ">" + line + "</color>");
-        }
-    }
-
-    private static JsonObject message(ChatIdentity player, String id, String content, String origin) {
+    private JsonObject message(ChatIdentity player, String id, String content, String origin) {
         JsonObject message = player.json();
         message.addProperty("id", id);
         message.addProperty("timestamp", Instant.now().toString());
         message.addProperty("content", content);
         message.addProperty("origin", origin);
+        message.addProperty("originIndicator", display.indicator(
+                "game".equals(origin) ? settings.gameOriginIndicator : settings.webOriginIndicator));
         return message;
     }
 

@@ -1,13 +1,11 @@
 package de.omegazirkel.risingworld.advancedchat.ui;
 
+import de.omegazirkel.risingworld.advancedchat.chat.ChatChannelPreferences;
 import de.omegazirkel.risingworld.tools.I18n;
-import de.omegazirkel.risingworld.tools.ui.AdvancedButton;
-import de.omegazirkel.risingworld.tools.ui.AdvancedButtonFactory;
 import de.omegazirkel.risingworld.tools.ui.BasePlayerPluginSettingsPanel;
 import de.omegazirkel.risingworld.tools.ui.PlayerPluginSettings;
-import de.omegazirkel.risingworld.tools.ui.ToolsPrivacyOverlay;
+import de.omegazirkel.risingworld.tools.ui.OZUIElement;
 import net.risingworld.api.objects.Player;
-import net.risingworld.api.ui.style.Pivot;
 
 
 public class AdvancedChatPlayerPluginSettings extends PlayerPluginSettings {
@@ -24,13 +22,15 @@ public class AdvancedChatPlayerPluginSettings extends PlayerPluginSettings {
             @Override
             protected void redrawContent() {
                 flexWrapper.removeAllChilds();
-                String label = I18n.getInstance(pluginLabel).get("tc.chat.privacy", uiPlayer);
-                AdvancedButton button = AdvancedButtonFactory.defaultButton(label,
-                        event -> ToolsPrivacyOverlay.show(uiPlayer));
-                button.setPivot(Pivot.UpperLeft);
-                button.setSize(250, 40, false);
-                button.setMargin(8);
-                flexWrapper.addChild(button);
+                I18n i18n = I18n.getInstance(pluginLabel);
+                OZUIElement preference = defaultSettingsContainer();
+                preference.addChild(defaultSettingsLabel(i18n.get("tc.channel.remember", uiPlayer)));
+                boolean remember = ChatChannelPreferences.enabled(uiPlayer);
+                preference.addChild(switchButtons(uiPlayer, remember, event -> {
+                    ChatChannelPreferences.setEnabled(uiPlayer, !remember);
+                    redrawContent();
+                }));
+                flexWrapper.addChild(preference);
             }
 
         };

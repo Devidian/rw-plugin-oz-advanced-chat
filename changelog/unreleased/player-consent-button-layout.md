@@ -1,1 +1,0 @@
-- Give the consent button in player settings enough space for its localized label.

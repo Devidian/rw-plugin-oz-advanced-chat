@@ -76,6 +76,62 @@
       "webchatcolor": {
         "label": "Farbe für Webchat",
         "desc": "Hex-Farbe (#RRGGBB oder #RGB) im Spiel. Leer lassen, um die Standardfarbe zu verwenden."
+      },
+      "factionchatcolor": {
+        "label": "Farbe für Fraktionschat",
+        "desc": "Hex-Farbe (#RRGGBB oder #RGB) im Spiel. Leer lassen, um die Standardfarbe zu verwenden."
+      },
+      "chatrouting": {
+        "label": "Chat-Kanäle",
+        "desc": "Kanäle und Herkunftssymbole für Chatnachrichten."
+      },
+      "chatpriority": {
+        "label": "Vorrang für Advanced Chat",
+        "desc": "Registrierte Integrationen über Advanced Chat leiten."
+      },
+      "originindicators": {
+        "label": "Herkunftssymbole anzeigen",
+        "desc": "Zeigt, woher die Nachrichten stammen."
+      },
+      "gameoriginindicator": {
+        "label": "Herkunftssymbol für Spielnachrichten",
+        "desc": "Symbol für Nachrichten aus dem Spiel im Manager."
+      },
+      "weboriginindicator": {
+        "label": "Herkunftssymbol für Webnachrichten",
+        "desc": "Symbol für Nachrichten aus dem Manager im Spiel."
+      },
+      "discordoriginindicator": {
+        "label": "Herkunftssymbol für Discord",
+        "desc": "Symbol für Discord-Nachrichten im Spiel."
+      },
+      "factionoriginindicator": {
+        "label": "Herkunftssymbol für Fraktionschat",
+        "desc": "Symbol für Fraktionsnachrichten im Spiel."
+      },
+      "localprefix": {
+        "label": "Präfix für lokalen Chat",
+        "desc": "Verwende ein eindeutiges Präfix ohne Leerzeichen."
+      },
+      "factionprefix": {
+        "label": "Präfix für Fraktionschat",
+        "desc": "Verwende ein eindeutiges Präfix ohne Leerzeichen."
+      },
+      "discordprefix": {
+        "label": "Präfix für Discord-Chat",
+        "desc": "Verwende ein eindeutiges Präfix ohne Leerzeichen."
+      },
+      "intercomprefix": {
+        "label": "Präfix für Global Intercom",
+        "desc": "Verwende ein eindeutiges Präfix ohne Leerzeichen. Gilt bei Vorrang für Advanced Chat."
+      },
+      "intercomselectprefix": {
+        "label": "Präfix für Intercom-Kanalwahl",
+        "desc": "Verwende ein eindeutiges Präfix ohne Leerzeichen. Gilt bei Vorrang für Advanced Chat."
+      },
+      "intercomoriginindicator": {
+        "label": "Herkunftssymbol für Global Intercom",
+        "desc": "Symbol neben dem Namen des Intercom-Kanals."
       }
     },
     "advancedchat": {
@@ -88,9 +144,8 @@
     },
     "chat": {
       "info": "Info und Status",
-      "consent": "Der öffentliche Serverchat benötigt deine Advanced-Chat-Freigabe. Öffne /ozt privacy, um dort zu entscheiden.",
-      "conflict": "Advanced Chat ist inaktiv, weil der Discord-Bot aktiv ist oder sein Status unbekannt ist.",
-      "web": "[Web]",
+      "consent": "Für die Weitergabe deiner Chatnachrichten an den Manager ist die Advanced-Chat-Freigabe erforderlich. Öffne /ozt privacy, um dort zu entscheiden.",
+      "conflict": "Die Chat-Verbindung zum Manager ist nicht verfügbar, solange der Discord-Bot Vorrang hat.",
       "invalid": "Diese Nachricht kann nicht verarbeitet werden. Erlaubt sind bis zu 400 Zeichen.",
       "unconfirmed": "Die Zustellung an den Manager konnte nicht bestätigt werden.",
       "status": {
@@ -99,8 +154,15 @@
         "conflict": "DiscordConnect hat Vorrang",
         "disabled": "Deaktiviert"
       },
-      "title": "Advanced Chat",
-      "privacy": "Chat-Freigabe verwalten"
+      "title": "Advanced Chat"
+    },
+    "channel": {
+      "remember": "Zuletzt verwendeten Chat-Kanal merken",
+      "unavailable": "Dieser Chat-Kanal ist gerade nicht verfügbar. Deine Nachricht wurde nicht gesendet.",
+      "rejected": "Dieser Chat-Kanal konnte deine Nachricht nicht annehmen.",
+      "reset": "Der lokale Chat ist jetzt ausgewählt.",
+      "faction_required": "Du musst Mitglied einer Fraktion sein, um im Fraktionschat zu schreiben.",
+      "settings_unavailable": "Deine Chat-Kanaleinstellungen sind gerade nicht verfügbar. Versuche es gleich erneut."
     }
   }
 }

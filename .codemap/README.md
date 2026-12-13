@@ -3,12 +3,12 @@
 
 ## Purpose
 
-Game-side public chat integration with Rising World Manager. The [plugin descriptor](../src/resources/plugin.yml) names [OZAdvancedChat](../src/de/omegazirkel/risingworld/OZAdvancedChat.java) as its lifecycle entry.
+Local and faction chat formatting with optional Manager, Discord and Global Intercom routing. The [plugin descriptor](../src/resources/plugin.yml) names [OZAdvancedChat](../src/de/omegazirkel/risingworld/OZAdvancedChat.java) as its lifecycle entry.
 
 ## Modules
 
 - [runtime](modules/runtime.md) — Lifecycle, player events, configuration and UI.
-- [integrations](modules/integrations.md) — Optional integration examples for sibling plugin APIs.
+- [integrations](modules/integrations.md) — Optional chat integration and faction membership.
 
 ## Build and tests
 

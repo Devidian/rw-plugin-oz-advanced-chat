@@ -76,6 +76,62 @@
       "webchatcolor": {
         "label": "Web chat color",
         "desc": "In-game hex color (#RRGGBB or #RGB). Leave empty to use the standard color."
+      },
+      "factionchatcolor": {
+        "label": "Faction chat color",
+        "desc": "In-game hex color (#RRGGBB or #RGB). Leave empty for the standard color."
+      },
+      "chatrouting": {
+        "label": "Chat routing",
+        "desc": "Chat channels and origin indicators."
+      },
+      "chatpriority": {
+        "label": "Advanced Chat priority",
+        "desc": "Route registered integrations through Advanced Chat."
+      },
+      "originindicators": {
+        "label": "Show origin indicators",
+        "desc": "Show where messages come from."
+      },
+      "gameoriginindicator": {
+        "label": "Game origin indicator",
+        "desc": "Indicator for game messages in Manager."
+      },
+      "weboriginindicator": {
+        "label": "Web origin indicator",
+        "desc": "Indicator for Manager messages in the game."
+      },
+      "discordoriginindicator": {
+        "label": "Discord origin indicator",
+        "desc": "Indicator for Discord messages in the game."
+      },
+      "factionoriginindicator": {
+        "label": "Faction origin indicator",
+        "desc": "Indicator for faction messages in the game."
+      },
+      "localprefix": {
+        "label": "Local chat prefix",
+        "desc": "Use a unique prefix without spaces."
+      },
+      "factionprefix": {
+        "label": "Faction chat prefix",
+        "desc": "Use a unique prefix without spaces."
+      },
+      "discordprefix": {
+        "label": "Discord chat prefix",
+        "desc": "Use a unique prefix without spaces."
+      },
+      "intercomprefix": {
+        "label": "Intercom chat prefix",
+        "desc": "Use a unique prefix without spaces. Applies with Advanced Chat priority."
+      },
+      "intercomselectprefix": {
+        "label": "Intercom channel selection prefix",
+        "desc": "Use a unique prefix without spaces. Applies with Advanced Chat priority."
+      },
+      "intercomoriginindicator": {
+        "label": "Intercom origin indicator",
+        "desc": "Symbol shown beside the Intercom channel name."
       }
     },
     "advancedchat": {
@@ -88,9 +144,8 @@
     },
     "chat": {
       "info": "Information and status",
-      "consent": "Public server chat requires your Advanced Chat permission. Open /ozt privacy to manage your choice.",
-      "conflict": "Advanced Chat is unavailable because the Discord bot is active or its state is unknown.",
-      "web": "[Web]",
+      "consent": "Sharing your chat with Manager requires your Advanced Chat permission. Open /ozt privacy to manage your choice.",
+      "conflict": "The Manager chat connection is unavailable while the Discord bot has priority.",
       "invalid": "This message could not be processed. Messages can contain up to 400 characters.",
       "unconfirmed": "Delivery to Manager could not be confirmed.",
       "status": {
@@ -99,8 +154,15 @@
         "conflict": "DiscordConnect has priority",
         "disabled": "Disabled"
       },
-      "title": "Advanced Chat",
-      "privacy": "Manage chat consent"
+      "title": "Advanced Chat"
+    },
+    "channel": {
+      "remember": "Remember my last chat channel",
+      "unavailable": "This chat channel is currently unavailable. Your message was not sent.",
+      "rejected": "This chat channel could not accept your message.",
+      "reset": "Local chat is now selected.",
+      "faction_required": "You need to belong to a faction to use faction chat.",
+      "settings_unavailable": "Your chat channel settings could not be accessed. Try again shortly."
     }
   }
 }

@@ -5,5 +5,18 @@
   "groupPrefix": false,
   "enableWelcomeMessage": false,
   "gameChatColor": "",
-  "webChatColor": ""
+  "webChatColor": "",
+  "factionChatColor": "#79CCFF",
+  "chatPriority": false,
+  "originIndicators": true,
+  "gameOriginIndicator": "🕹️",
+  "webOriginIndicator": "🌍",
+  "discordOriginIndicator": "📢",
+  "intercomOriginIndicator": "📡",
+  "factionOriginIndicator": "🛜",
+  "localPrefix": "!",
+  "factionPrefix": "$",
+  "discordPrefix": "§",
+  "intercomPrefix": "#",
+  "intercomSelectPrefix": "##"
 }

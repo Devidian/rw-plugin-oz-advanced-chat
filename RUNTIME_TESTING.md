@@ -1,27 +1,46 @@
-# Runtime checks
+# Advanced Chat runtime checks
 
-Use a Development game server with two connected players and the matching
-isolated Manager backend and frontend.
+Use Development with two connected players, the matching Tools candidate and
+the isolated Manager. Give the messages distinct text so duplicate delivery
+can be counted. For faction tests, switch the second player's membership or
+use a third connected player as a non-member observer.
 
-1. With Advanced Chat disabled or the GameConnector unavailable, verify that
-   both players can exchange native public chat. Verify that pending
-   Advanced Chat consent does not prompt in this state.
-2. With the bot explicitly inactive and the connector authenticated, enable
-   Advanced Chat. A pending player should see one prompt. Have one player
-   accept and the other decline. Only the accepting player can use the
-   integrated public chat. Private messages and Intercom channels still work.
-3. Enable Manager consent for the accepting player. Sign in with that
-   player's Steam account, compare the selected character in Server Chat,
-   send one web message and one game message, and verify one delivery each.
-   Open a second browser tab and check for one merged presence entry.
-4. Revoke Advanced Chat, then verify web history, presence and sending are
-   removed for the affected player. Check an existing subscriber for removal
-   of that character's cached messages. Repeat with Manager consent and
-   verify that independent in-game Advanced Chat access still works.
-5. Interrupt the GameConnector, check native fallback, exchange one native
-   message and confirm that it is absent from Manager after reconnection.
-   Reactivate DiscordConnect and check that administrators receive the
-   conflict message and Advanced Chat is unavailable.
-6. Set `info_chat=false` for the sending character. Check that the game and
-   web paths both honor the permission. Repeat with markup, emojis and the
-   language and group formatting switches.
+1. With Manager disabled, send local chat in both directions. Each client
+   sees exactly one formatted line. Verify the default settings leave
+   remembering and priority disabled. With priority off, installed Discord
+   Connect and Intercom process their standalone input as before.
+2. Enable Manager Chat with Discord's native route disabled or Advanced Chat
+   priority enabled. With one player accepting and one declining Advanced
+   Chat consent, verify only the accepting player can send and receive
+   Manager Chat. Private native messages still work. Grant Manager consent
+   and sign in with Steam. Verify exactly one delivery in both directions
+   and one merged presence entry across browser tabs.
+3. Revoke Advanced Chat, then Manager consent. Verify the affected player
+   loses web history, presence and sending as applicable. Interrupt the
+   connector and verify local formatting continues without publishing those
+   messages on reconnect.
+4. With priority on and both integrations ready, send normal local chat,
+   `§Discord sample`, `##channel`, `#Intercom sample` and `!Local sample`.
+   Confirm all messages reach only their selected route once. After a reload
+   with custom Discord and Intercom prefixes, test actual longest matches
+   and check that an unavailable integration prefix produces a notice and
+   no public message.
+5. Turn remembering on, send to a channel, reconnect, and send unprefixed
+   text. Verify the same destination after restart. Remove that provider or
+   revoke its access, then send another unprefixed message. Verify a notice,
+   a reset, and no copy of that message anywhere. A new message then uses
+   local chat. Repeat with remembering off, including `!` stripping the
+   prefix for that message.
+6. Send `$Faction sample` as a member. Verify one line for eligible faction
+   members only, without any output in Manager, Intercom or Discord. Lose
+   membership while faction chat is remembered and confirm the attempted
+   message is withheld and local chat is selected for subsequent messages.
+7. Test a sender with `info_chat=false`, and repeat with rich text, emojis,
+   language and group formatting switches. Open each native color picker,
+   preview and save a color, reload, and confirm the intended directions
+   change. Disable origin indicators and repeat local, web, faction, Discord
+   and Intercom delivery. Verify indicators disappear and routing is unchanged.
+
+Native chat input controls are unavailable in the documented PluginAPI.
+Prefix tests exercise channel selection without changing chat focus or
+visibility.

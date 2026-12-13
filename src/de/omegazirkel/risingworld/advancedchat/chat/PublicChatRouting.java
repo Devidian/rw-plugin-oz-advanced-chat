@@ -33,21 +33,24 @@ final class PublicChatRouting {
         return Boolean.TRUE.equals(player.getPermissionValue("info_chatrichtext", true));
     }
 
-    static String publicMessage(Plugin plugin, Player player, String message) {
-        Plugin intercom = plugin.getPluginByName("OZ - Global Intercom");
-        if (intercom == null) return message;
-        String plain = ChatText.plain(message);
-        if (plain.startsWith("#%")) {
-            // Keep the native Intercom reset behavior independently of listener order.
-            player.deleteAttribute("gilastch");
-            return plain.substring(2).stripLeading();
-        }
+    static boolean discordRoutesNative(Plugin plugin) {
+        Plugin discord = plugin.getPluginByName("OZ - Discord Connect");
+        if (discord == null) return false;
         try {
-            Object intercomMessage = intercom.getClass().getMethod("isGIMessage", Player.class, String.class)
-                    .invoke(intercom, player, message);
-            return Boolean.FALSE.equals(intercomMessage) && !plain.startsWith("#") ? message : null;
+            return Boolean.TRUE.equals(discord.getClass().getMethod("isChatRoutingAvailable").invoke(discord));
         } catch (ReflectiveOperationException | LinkageError ex) {
-            return null;
+            return discordOwnership(plugin) == DiscordOwnership.CONFLICT;
+        }
+    }
+
+    static boolean intercomRoutesNative(Plugin plugin, Player player, String message) {
+        Plugin intercom = plugin.getPluginByName("OZ - Global Intercom");
+        if (intercom == null) return false;
+        try {
+            return Boolean.TRUE.equals(intercom.getClass().getMethod("isGIMessage", Player.class, String.class)
+                    .invoke(intercom, player, message));
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            return ChatText.plain(message).startsWith("#") || player.hasAttribute("gilastch");
         }
     }
 }
