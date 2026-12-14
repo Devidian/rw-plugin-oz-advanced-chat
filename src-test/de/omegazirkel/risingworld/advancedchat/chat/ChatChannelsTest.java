@@ -8,6 +8,34 @@ import static org.junit.Assert.assertNull;
 
 public class ChatChannelsTest {
     @Test
+    public void intercomButtonHasALabelEvenWithoutAPersonalDefault() {
+        assertEquals("Global Intercom", ChatChannelBar.intercomLabel(null));
+        assertEquals("GI · Lobby", ChatChannelBar.intercomLabel("GI · Lobby"));
+    }
+
+    @Test
+    public void channelHintsUseSendPrefixesAndConfiguredIndicators() {
+        var settings = PluginSettings.getInstance();
+        assertEquals("!text", ChatChannelBar.row(settings, "local", "Local").hint());
+        assertEquals("$text", ChatChannelBar.row(settings, "faction", "Faction").hint());
+        assertEquals("§text", ChatChannelBar.row(settings, "discord", "Discord").hint());
+        assertEquals("##Kanal", ChatChannelBar.selectionHint(settings, "Kanal"));
+        assertEquals("#text", ChatChannelBar.row(settings, "gi", "GI").hint());
+        assertEquals(settings.discordOriginIndicator, ChatChannelBar.row(settings, "discord", "Discord").icon());
+    }
+
+    @Test
+    public void routingProbesDoNotConsumeTheNextButtonSelection() {
+        var channels = new ChatChannels(null, PluginSettings.getInstance(), null, null);
+        channels.choose(null, "discord", false);
+        channels.choose(null, "faction", false);
+        assertEquals("faction", channels.selected(null));
+        assertEquals("faction", channels.selected(null));
+        channels.clearPending(null);
+        org.junit.Assert.assertFalse(channels.hasPending(null));
+    }
+
+    @Test
     public void gameSenderUsesChatLanguageSettings() {
         var settings = PluginSettings.getInstance();
         var display = new InGameChat(settings);

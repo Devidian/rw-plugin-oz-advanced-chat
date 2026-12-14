@@ -6,10 +6,19 @@ import net.risingworld.api.objects.Player;
 
 /** World-scoped player choices use stable channel keys, independent of configured prefixes. */
 public final class ChatChannelPreferences {
+    private static final String LEGEND = "oz.advancedchat.showLegend";
     private static final String REMEMBER = "oz.advancedchat.rememberChannel";
     private static final String SELECTED = "oz.advancedchat.lastChannel";
 
     private ChatChannelPreferences() {}
+
+    public static boolean legendVisible(Player player) {
+        return storage().getBoolean(player.getDbID(), LEGEND).orElse(false);
+    }
+
+    static void setLegendVisible(Player player, boolean visible) {
+        storage().setBoolean(player.getDbID(), LEGEND, visible);
+    }
 
     public static boolean enabled(Player player) {
         return storage().getBoolean(player.getDbID(), REMEMBER).orElse(false);

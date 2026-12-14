@@ -44,3 +44,21 @@ use a third connected player as a non-member observer.
 Native chat input controls are unavailable in the documented PluginAPI.
 Prefix tests exercise channel selection without changing chat focus or
 visibility.
+
+## Manual channel HUD
+
+- Verify vertical icon buttons below chat, gold active row and keyboard hints after changing server prefixes.
+
+- Start hidden. Toggle with `/ac channels`, repeat `on` and `off` without duplicates.
+- Check cursor, focus and placement with native chat open and closed. Verify
+  the HUD matches the player setting after reconnect and plugin reload.
+- Toggle Show chat legend in player settings. Check the command and switch
+  stay in sync and leave channel memory unchanged. Verify localized GI hints
+  with and without access to the personal default. Verify the GI button
+  selects GI in both cases and denied sends stay private. Check the single
+  hints and the two-line GI block are vertically centered on their buttons.
+- With memory off, click faction and send once. Check the next destination
+  resets, and verify an explicit local prefix overrides the next selection.
+- With memory on, select GI and change its default via `##channel`. Check
+  the name and destination. Revoke access before sending and verify no
+  public fallback. Verify Discord disappears when consent is revoked.

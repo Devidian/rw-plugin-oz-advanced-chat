@@ -1,7 +1,7 @@
 {
   "tc": {
     "cmd": {
-      "help": "Help:\nAvailable chat commands:\n<color=red>/PH_PLUGIN_CMD status</color> shows plugin infos\n<color=red>/PH_PLUGIN_CMD open</color> opens the plugin menu\n<color=red>/PH_PLUGIN_CMD help</color> shows this help\n\n<color=yellow>Tip:</color> Bind the command <color=red>/PH_PLUGIN_CMD open</color> to a mouse button or keyboard key.",
+      "help": "Help:\nAvailable chat commands:\n<color=red>/PH_PLUGIN_CMD channels [on|off]</color> toggles the channel bar\n<color=red>/PH_PLUGIN_CMD status</color> shows plugin infos\n<color=red>/PH_PLUGIN_CMD open</color> opens the plugin menu\n<color=red>/PH_PLUGIN_CMD help</color> shows this help\n\n<color=yellow>Tip:</color> Bind the command <color=red>/PH_PLUGIN_CMD open</color> to a mouse button or keyboard key.",
       "status": "🔎 Plugin Status\n➡️ Plugin version: PH_VERSION\n➡️ Installed languages: PH_LANG_AVAILABLE\n➡️ Your language: PH_LANGUAGE\n➡️ Used language: PH_USEDLANG\n➡️ Translated by: Devidian"
     },
     "data": {
@@ -155,6 +155,16 @@
         "disabled": "Disabled"
       },
       "title": "Advanced Chat"
+    },
+    "bar": {
+      "heading": "Chat legend",
+      "show": "Show chat legend",
+      "channel": "channel",
+      "local": "Local",
+      "faction": "Faction",
+      "next": "Next message",
+      "active": "Channel",
+      "missing": "unavailable"
     },
     "channel": {
       "remember": "Remember my last chat channel",

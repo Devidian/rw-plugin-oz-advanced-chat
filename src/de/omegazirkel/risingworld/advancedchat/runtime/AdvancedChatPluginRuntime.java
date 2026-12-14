@@ -43,7 +43,7 @@ public final class AdvancedChatPluginRuntime {
         i18n = I18n.getInstance(plugin);
         gui = PluginGUI.getInstance(plugin);
         chat = new AdvancedChatService(plugin, settings, i18n);
-        events = new AdvancedChatPlayerEventHandler(plugin, pluginName, settings, i18n, gui);
+        events = new AdvancedChatPlayerEventHandler(plugin, pluginName, settings, i18n, gui, chat);
     }
 
     public void enable() {
@@ -68,7 +68,7 @@ public final class AdvancedChatPluginRuntime {
         String version = plugin.getDescription("version");
         PluginInfoStatusProviders.registerProvider(new AdvancedChatPluginInfoStatusProvider(pluginName, version, COMMAND, chat::status));
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginSettings(
-                new AdvancedChatPlayerPluginSettings(pluginName, version)));
+                new AdvancedChatPlayerPluginSettings(pluginName, version, chat::setLegendVisible)));
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginData(
                 new AdvancedChatPlayerPluginData(pluginName, version)));
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginAdminSettings(

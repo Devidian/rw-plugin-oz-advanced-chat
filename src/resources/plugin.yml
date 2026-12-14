@@ -1,6 +1,6 @@
 name: "OZ - Advanced Chat"
 main: de.omegazirkel.risingworld.OZAdvancedChat
-version: 0.2.0
+version: 0.3.0
 author: "Maik 'Devidian' Laschober"
 team: "Omega Zirkel"
 description: "Public server chat integration with Rising World Manager"

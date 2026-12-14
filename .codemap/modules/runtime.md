@@ -20,6 +20,7 @@ See the [repository index](../README.md) for lifecycle, build and cross-reposito
 
 - [AdvancedChatService](../../src/de/omegazirkel/risingworld/advancedchat/chat/AdvancedChatService.java) gates public chat, evaluates consent and handles connector requests.
 
+- [ChatChannelBar](../../src/de/omegazirkel/risingworld/advancedchat/chat/ChatChannelBar.java) restores per-world legend visibility on spawn and reload and validates clicks.
 - [ChatChannelPreferences](../../src/de/omegazirkel/risingworld/advancedchat/chat/ChatChannelPreferences.java)
 - [InGameChat](../../src/de/omegazirkel/risingworld/advancedchat/chat/InGameChat.java)
 - [ChatChannelsTest](../../src-test/de/omegazirkel/risingworld/advancedchat/chat/ChatChannelsTest.java)

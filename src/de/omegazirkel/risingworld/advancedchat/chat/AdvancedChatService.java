@@ -30,6 +30,7 @@ public final class AdvancedChatService {
     private final I18n i18n;
     private final InGameChat display;
     private final ChatChannels channels;
+    private final ChatChannelBar bar;
     private final Map<Integer, Long> nextWebSend = new java.util.HashMap<>();
     private final Map<Integer, ChatIdentity> onlineIdentities = new java.util.HashMap<>();
     private AutoCloseable feature;
@@ -48,6 +49,7 @@ public final class AdvancedChatService {
         this.i18n = i18n;
         display = new InGameChat(settings);
         channels = new ChatChannels(plugin, settings, i18n, display);
+        bar = new ChatChannelBar(plugin, settings, channels, i18n, this::operational);
     }
 
     public void enable() {
@@ -60,11 +62,24 @@ public final class AdvancedChatService {
             invalidate(request.playerDbId());
             return true;
         });
+        for (Player player : Server.getAllPlayers()) {
+            if (player.isSpawned()) bar.restore(player);
+        }
         tick();
+    }
+
+    public void setLegendVisible(Player player, boolean visible) {
+        if (running) bar.setVisible(player, visible);
+    }
+
+    public void channelsCommand(Player player, String command) {
+        bar.command(player, command);
     }
 
     public void disable() {
         running = false;
+        bar.clear();
+        channels.clearPending();
         AdvancedChatBridge.uninstall(plugin);
         close(feature);
         feature = null;
@@ -85,6 +100,7 @@ public final class AdvancedChatService {
     private void tick() {
         if (!running) return;
         reconcile();
+        bar.refresh();
         String status = status();
         if (!status.equals(previousStatus)) {
             OZAdvancedChat.logger().info("Advanced Chat state: " + status);
@@ -141,6 +157,7 @@ public final class AdvancedChatService {
     }
 
     public void onSpawn(Player player) {
+        bar.restore(player);
         reconcile();
         if (conflict && player.isAdmin() && !player.hasAttribute("ozadvancedchat.conflictNotice")) {
             player.setAttribute("ozadvancedchat.conflictNotice", true);
@@ -150,6 +167,8 @@ public final class AdvancedChatService {
     }
 
     public void onDisconnect(Player player) {
+        bar.hide(player);
+        channels.clearPending(player);
         onlineIdentities.remove(player.getDbID());
     }
 
@@ -200,6 +219,15 @@ public final class AdvancedChatService {
         }
         event.setCancelled(true);
         if (!PublicChatRouting.canSend(player)) return;
+        channels.clearPending(player);
+        try {
+            deliverSelected(player, raw, selection);
+        } finally {
+            bar.refresh(player);
+        }
+    }
+
+    private void deliverSelected(Player player, String raw, ChatChannels.Selection selection) {
         if (selection != null && !selection.key().equals(ChatChannels.LOCAL)) {
             channels.deliver(player, selection);
             return;

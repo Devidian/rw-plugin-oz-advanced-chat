@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [0.3.0] - 2026-12-14
+
+- Show a personal chat legend below the chat input from player settings or with `/ac channels`. Visibility is saved per world and starts off.
+- Click a channel with the cursor available or use the displayed prefixes. Gold marks the active destination. With channel memory off, a click selects the next message only.
+- Global Intercom shows separate shortcuts for sending and choosing a channel. It checks access before sending.
+- Updated the Advanced Chat icon. Requires OZ Tools 0.36.0 or later.
+
 ## [0.2.0] - 2026-12-13
 
 - Format local chat even without Manager. Configure origin indicators, colors and channel prefixes.

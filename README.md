@@ -60,7 +60,17 @@ Faction messages stay in the game.
 The bundled 0.9.4 API and the public documentation expose methods to show,
 focus, prefill or hide native chat and an event for submitted messages. A
 native chat-open event, input bounds and a way to attach controls beside the
-input are unavailable. Channel selection uses prefixes. See the [Player API](https://javadoc.rising-world.net/latest/net/risingworld/api/objects/Player.html)
+input are unavailable. Use `/ac channels` to toggle a vertical HUD below chat on the left or
+`/ac channels on` and `/ac channels off` to set its visibility. The **Show chat legend** switch
+in Advanced Chat player settings controls the same per-world preference.
+The GI hints show how to send (`#text`) and change the default (`##channel`).
+The GI button selects the route even when the personal channel name is unavailable.
+GI checks consent, connection and membership when sending.
+Each row shows the channel icon and configured prefix followed by `text`. Gold marks the active destination.
+It starts hidden and leaves cursor control to the game. With a visible cursor,
+click a destination to select it for the next message. With channel memory
+enabled, the choice persists. An explicit prefix takes precedence. Hiding
+the bar leaves the choice intact. The GI tooltip includes the personal channel name when available. See the [Player API](https://javadoc.rising-world.net/latest/net/risingworld/api/objects/Player.html)
 and the [chat event API](https://javadoc.rising-world.net/latest/net/risingworld/api/events/player/PlayerChatEvent.html).
 
 The plugin enforces the resolved native and area chat permissions.

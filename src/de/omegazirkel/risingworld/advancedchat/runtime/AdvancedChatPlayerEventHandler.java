@@ -3,6 +3,7 @@ package de.omegazirkel.risingworld.advancedchat.runtime;
 import de.omegazirkel.risingworld.OZAdvancedChat;
 import de.omegazirkel.risingworld.advancedchat.PluginGUI;
 import de.omegazirkel.risingworld.advancedchat.PluginSettings;
+import de.omegazirkel.risingworld.advancedchat.chat.AdvancedChatService;
 import de.omegazirkel.risingworld.tools.Colors;
 import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.ui.PluginInfoStatusProviders;
@@ -17,10 +18,12 @@ public final class AdvancedChatPlayerEventHandler {
     private final PluginSettings settings;
     private final I18n i18n;
     private final PluginGUI gui;
+    private final AdvancedChatService chat;
     private final Colors colors = Colors.getInstance();
 
     AdvancedChatPlayerEventHandler(OZAdvancedChat plugin, String pluginName, PluginSettings settings, I18n i18n,
-            PluginGUI gui) {
+            PluginGUI gui, AdvancedChatService chat) {
+        this.chat = chat;
         this.plugin = plugin;
         this.pluginName = pluginName;
         this.settings = settings;
@@ -38,7 +41,8 @@ public final class AdvancedChatPlayerEventHandler {
             gui.openMainMenu(player);
             return;
         }
-        switch (commandParts[1]) {
+        switch (commandParts[1].strip()) {
+            case "channels", "channels on", "channels off" -> chat.channelsCommand(player, commandParts[1].strip());
             case "info", "status" -> PluginInfoStatusProviders.show(player, pluginName);
             case "help" -> player.sendTextMessage(colors.okay + plugin.getName() + ":> " + colors.endTag
                     + i18n.get("tc.cmd.help", player).replace("PH_PLUGIN_CMD", AdvancedChatPluginRuntime.COMMAND));

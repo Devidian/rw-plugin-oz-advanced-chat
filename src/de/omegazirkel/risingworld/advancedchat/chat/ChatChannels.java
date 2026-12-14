@@ -15,6 +15,8 @@ final class ChatChannels {
 
     record Selection(String key, String text, boolean remembered) {}
 
+    // Bridge probes may resolve the same input several times before onChat consumes it.
+    private final java.util.Map<Player, String> pending = new java.util.HashMap<>();
     private final OZAdvancedChat plugin;
     private final PluginSettings settings;
     private final I18n i18n;
@@ -27,6 +29,37 @@ final class ChatChannels {
         this.i18n = i18n;
         this.factions = new FactionBridge(plugin);
         this.display = display;
+    }
+
+    void choose(Player player, String key, boolean remember) {
+        if (remember) {
+            ChatChannelPreferences.select(player, key);
+            pending.remove(player);
+        } else {
+            pending.put(player, key);
+        }
+    }
+
+    boolean hasPending(Player player) {
+        return pending.containsKey(player);
+    }
+
+    void clearPending(Player player) {
+        pending.remove(player);
+    }
+
+    void clearPending() {
+        pending.clear();
+    }
+
+    String selected(Player player) {
+        String next = pending.get(player);
+        return next == null ? ChatChannelPreferences.selected(player) : next;
+    }
+
+    boolean hasFaction(Player player) {
+        Integer id = factions.factionIdForPlayer(player.getDbID());
+        return id != null && id > 0;
     }
 
     Selection select(Player player, String raw) {
@@ -59,7 +92,7 @@ final class ChatChannels {
             if (settings.chatPriority) return new Selection(UNAVAILABLE, "", false);
             if (plugin.getPluginByName("OZ - Global Intercom") != null) return null;
         }
-        String saved = ChatChannelPreferences.selected(player);
+        String saved = selected(player);
         return saved.isEmpty() ? null : new Selection(saved, raw, true);
     }
 
