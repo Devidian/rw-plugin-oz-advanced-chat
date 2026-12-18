@@ -287,24 +287,36 @@ public final class AdvancedChatService {
         } catch (SQLException ex) {
             return status("unavailable");
         }
-        if (identity == null || identity.playerId() <= 0 || identity.characterName().isBlank()) return status("membership");
-        if (!ExternalDataConsent.isGranted(identity.playerId(), Purpose.MANAGER)) return status("manager_consent");
-        if (!ExternalDataConsent.isGranted(identity.playerId(), Purpose.ADVANCED_CHAT)) return status("chat_consent");
-
-        boolean canSend = online && PublicChatRouting.canSend(player);
+        // Manager authenticates the Steam account. Resolve its membership and
+        // current world-specific consent on both access and every send.
+        WebAccess access = webAccess(identity, id -> ExternalDataConsent.isGranted(id, Purpose.MANAGER),
+                online, online && PublicChatRouting.canSend(player));
+        if (access.denial() != null) return status(access.denial());
+        identity = identity.forManager(ExternalDataConsent.isGranted(identity.playerId(), Purpose.ADVANCED_CHAT));
         if ("access".equals(action)) {
             JsonObject response = status("authorized");
             response.add("player", identity.json());
-            response.addProperty("canSend", canSend);
+            response.addProperty("canSend", access.canSend());
             return response;
         }
-        if (!canSend) return status("restricted");
-        return send(input, player, identity);
+        if (!access.canSend()) return status("restricted");
+        return send(input, identity, online && PublicChatRouting.canUseRichText(player));
     }
 
-    private JsonObject send(JsonObject input, Player player, ChatIdentity identity) {
+    record WebAccess(String denial, boolean canSend) {}
+
+    static WebAccess webAccess(ChatIdentity identity, java.util.function.IntPredicate managerConsent,
+            boolean online, boolean livePermission) {
+        if (identity == null || identity.playerId() <= 0 || identity.characterName().isBlank()) {
+            return new WebAccess("membership", false);
+        }
+        if (!managerConsent.test(identity.playerId())) return new WebAccess("manager_consent", false);
+        return new WebAccess(null, !online || livePermission);
+    }
+
+    private JsonObject send(JsonObject input, ChatIdentity identity, boolean richText) {
         String id = string(input, "id");
-        String content = ChatText.content(string(input, "content"), PublicChatRouting.canUseRichText(player));
+        String content = ChatText.content(string(input, "content"), richText);
         if (!id.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}") || content == null) return status("invalid");
         long now = System.nanoTime();
         Long deadline = nextWebSend.get(identity.playerId());

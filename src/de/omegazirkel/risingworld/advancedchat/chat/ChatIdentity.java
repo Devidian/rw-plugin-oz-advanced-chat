@@ -47,6 +47,10 @@ record ChatIdentity(int playerId, String characterName, String group, String lan
         return new ChatIdentity(playerId, name, group, language);
     }
 
+    ChatIdentity forManager(boolean shareChatProfile) {
+        return shareChatProfile ? this : new ChatIdentity(playerId, characterName, "", "und");
+    }
+
     JsonObject json() {
         JsonObject json = new JsonObject();
         json.addProperty("playerId", playerId);
