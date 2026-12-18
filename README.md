@@ -1,6 +1,6 @@
 # OZ Advanced Chat
 
-Requires Rising World 0.9.4.5 and OZ Tools 0.37.0. The legend appears below the left edge of the chat input while typing and closes with it. You can enable the optional shortcut in player settings.
+Requires Rising World 0.9.4.5 and OZ Tools 0.38.1. The legend appears below the left edge of the chat input while typing and closes with it. You can enable the optional shortcut in player settings.
 
 OZ Advanced Chat formats native chat and optionally connects the public
 server channel to Rising World Manager through the OZ Tools GameConnector.
@@ -9,7 +9,7 @@ Discord Connect, Global Intercom and Player Factions are optional.
 ## Setup
 
 - Build with Java 25, Maven and the bundled Rising World PluginAPI 0.9.4.5.
-- Install OZ Tools 0.37.0 or later.
+- Install OZ Tools 0.38.1 or later.
 - To connect Manager Chat, enable GameConnector in OZ Tools and set `enabled`
   in the current world's Advanced Chat settings. The connection defaults to
   disabled. Local formatting works independently of the connection.
@@ -51,9 +51,10 @@ Configure optional language and group prefixes. Origin indicators default to
 Discord, 📡 with the Intercom channel, and 🛜 for faction chat. Disable
 `originIndicators` to hide the indicators for Advanced Chat delivery.
 
-When Manager Chat is connected, public chat sending and receiving require
-Advanced Chat consent. Web access additionally requires verified Steam
-authentication, membership on the selected server and Manager consent.
+When Manager Chat is connected, in-game public chat requires Advanced Chat consent.
+Web chat requires verified Steam authentication, server membership and Manager
+consent. Without Advanced Chat consent, the web profile omits the group and
+reports an unknown language.
 Discord and Intercom continue to enforce their own consent and access rules.
 Faction messages stay in the game.
 
@@ -72,9 +73,9 @@ the bar leaves the choice intact. The GI tooltip includes the personal channel n
 and the [chat event API](https://javadoc.rising-world.net/latest/net/risingworld/api/events/player/PlayerChatEvent.html).
 
 The plugin enforces the resolved native and area chat permissions.
-Sending from Manager requires a connected character with a current chat
-permission. Offline membership and character names are verified through the
-player database. An offline character's automatic language can be unknown.
+Connected players need current chat permission. Offline members can send
+plain text while the connector is live. Each send checks bans, membership
+and Manager consent. Offline identity comes from the player database.
 Private messages and commands use separate game events. Third-party plugins
 adding channels or moderation require compatible event handling. Keep
 optional OZ Events chat journaling disabled where Advanced Chat operates.

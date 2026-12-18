@@ -8,11 +8,15 @@ OZ Tools. Discord and Global Intercom still own access and transport. Factions
 answers live membership queries for private chat. The Manager connector keeps
 its established origin values and supports optional indicator metadata.
 
+Verified offline members with Manager consent can send plain text. Advanced Chat consent controls in-game participation and profile details.
+
 ## Dependencies
 
 - `rw-plugin-oz-tools/shared-api` — shared chat bridge, faction lookup, consent and GameConnector. [Service](../../src/de/omegazirkel/risingworld/advancedchat/chat/AdvancedChatService.java)
 
 ## Source and tests
+
+- [ManagerChatAccessTest](../../src-test/de/omegazirkel/risingworld/advancedchat/chat/ManagerChatAccessTest.java)
 
 - [AdvancedChatService](../../src/de/omegazirkel/risingworld/advancedchat/chat/AdvancedChatService.java)
 - [ChatChannels](../../src/de/omegazirkel/risingworld/advancedchat/chat/ChatChannels.java)

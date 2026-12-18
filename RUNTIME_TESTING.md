@@ -12,11 +12,12 @@ use a third connected player as a non-member observer.
 2. Enable Manager Chat with Discord's native route disabled or Advanced Chat
    priority enabled. With one player accepting and one declining Advanced
    Chat consent, verify only the accepting player can send and receive
-   Manager Chat. Private native messages still work. Grant Manager consent
+   public chat in game. Private messages still work. Grant Manager consent
    and sign in with Steam. Verify exactly one delivery in both directions
    and one merged presence entry across browser tabs.
-3. Revoke Advanced Chat, then Manager consent. Verify the affected player
-   loses web history, presence and sending as applicable. Interrupt the
+3. Revoke Advanced Chat consent. Confirm group and language are hidden and
+   web chat remains available. Leave the game and send plain text from the
+   web. Rejoin, revoke Manager consent and verify web access is denied. Interrupt the
    connector and verify local formatting continues without publishing those
    messages on reconnect.
 4. With priority on and both integrations ready, send normal local chat,

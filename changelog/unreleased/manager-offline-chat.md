@@ -1,1 +1,0 @@
-- Allow verified server members with Manager consent to send plain text from the web while out of game. Keep in-game chat consent separate.

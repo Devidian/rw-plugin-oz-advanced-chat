@@ -1,5 +1,6 @@
 # OZ Advanced Chat plan
 
+- [x] Check offline Manager access and separate in-game chat consent from web access.
 - [x] Adapt the Java 25 Maven template, radial menu and world settings.
 - [x] Register public chat, the dedicated consent purpose and versioned Manager transport.
 - [x] Keep native fallback while Manager transport is unavailable.

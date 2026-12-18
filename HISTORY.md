@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.4.1] - 2026-12-18
+
+- Verified server members with Manager consent can send plain text from the web while their character is offline and the server is connected.
+- Advanced Chat consent controls in-game participation and sharing your group and language. Connected players still need chat permission.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.38.1.
+
 ## [0.4.0] - 2026-12-18
 
 - The legend appears below the left edge of the chat input while typing and closes with it. You can enable the optional shortcut in player settings.

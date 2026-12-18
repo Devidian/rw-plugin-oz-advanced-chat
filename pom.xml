@@ -8,7 +8,7 @@
 
     <groupId>com.github.devidian</groupId>
     <artifactId>rw-plugin-oz-advanced-chat</artifactId>
-    <version>0.4.0</version>
+    <version>0.4.1</version>
 
     <name>OZAdvancedChat</name>
     <description>Server-scoped public chat for Rising World Manager</description>
@@ -40,7 +40,7 @@
         <dependency>
             <groupId>com.github.devidian</groupId>
             <artifactId>rw-plugin-oz-tools</artifactId>
-            <version>0.37.0</version>
+            <version>0.38.1</version>
         </dependency>
 
         <!-- Rising World PluginAPI -->
