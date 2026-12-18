@@ -1,13 +1,15 @@
 # OZ Advanced Chat
 
+Requires Rising World 0.9.4.5 and OZ Tools 0.37.0. The legend appears below the left edge of the chat input while typing and closes with it. You can enable the optional shortcut in player settings.
+
 OZ Advanced Chat formats native chat and optionally connects the public
 server channel to Rising World Manager through the OZ Tools GameConnector.
 Discord Connect, Global Intercom and Player Factions are optional.
 
 ## Setup
 
-- Build with Java 25, Maven and the bundled Rising World PluginAPI 0.9.4.
-- Install OZ Tools 0.36.0 or later.
+- Build with Java 25, Maven and the bundled Rising World PluginAPI 0.9.4.5.
+- Install OZ Tools 0.37.0 or later.
 - To connect Manager Chat, enable GameConnector in OZ Tools and set `enabled`
   in the current world's Advanced Chat settings. The connection defaults to
   disabled. Local formatting works independently of the connection.
@@ -57,11 +59,7 @@ Faction messages stay in the game.
 
 ## Native UI and moderation
 
-The bundled 0.9.4 API and the public documentation expose methods to show,
-focus, prefill or hide native chat and an event for submitted messages. A
-native chat-open event, input bounds and a way to attach controls beside the
-input are unavailable. Use `/ac channels` to toggle a vertical HUD below chat on the left or
-`/ac channels on` and `/ac channels off` to set its visibility. The **Show chat legend** switch
+The legend uses `UITarget.ChatInput`. Use `/ac channels` to toggle it or `/ac channels on` and `/ac channels off` to set its visibility. The **Show chat legend** switch
 in Advanced Chat player settings controls the same per-world preference.
 The GI hints show how to send (`#text`) and change the default (`##channel`).
 The GI button selects the route even when the personal channel name is unavailable.

@@ -168,7 +168,7 @@ final class ChatChannelBar {
             if (old != null && view.equals(old.view())) return;
             OZUIElement root = render(player, view);
             hide(player);
-            player.addUIElement(root, UITarget.HUD);
+            player.addUIElement(root, UITarget.ChatInput);
             shown.put(player, new Panel(view, root));
         } catch (RuntimeException | LinkageError failure) {
             failed(player);
@@ -199,7 +199,8 @@ final class ChatChannelBar {
         root.setAbsolute();
         root.setPivot(Pivot.UpperLeft);
         root.style.left.set(0, Unit.Pixel);
-        root.style.top.set(39, Unit.Percent);
+        root.style.top.set(100, Unit.Percent);
+        root.style.marginTop.set(6, Unit.Pixel);
         int length = view.options().values().stream().mapToInt(row -> row.hint().length()).max().orElse(5);
         length = Math.max(length, view.giSelect().length());
         int width = 104 + Math.max(0, length - 7) * 12;

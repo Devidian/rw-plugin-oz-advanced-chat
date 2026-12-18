@@ -51,7 +51,7 @@ public final class AdvancedChatPluginRuntime {
         chat.enable();
         uiRegistrations.add(PluginMenuManager.registerScopedPluginMenu(
                 new MenuItem(pluginName, "oz-advanced-chat", i18n.get("tc.chat.title"), gui::openMainMenu)));
-        PluginShortcutVisibility.register(pluginName, player -> true);
+        PluginShortcutVisibility.register(pluginName, player -> AdvancedChatPlayerPluginSettings.shortcutVisible(pluginName, player));
         InventoryOverlayButtons.registerButton(pluginName, i18n.get("tc.chat.title"), "oz-advanced-chat",
                 event -> gui.openMainMenu(event.getPlayer()));
         SharedIndicators.registerProvider(pluginName, new SharedIndicatorProvider() {

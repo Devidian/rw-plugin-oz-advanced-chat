@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.4.0] - 2026-12-18
+
+- The legend appears below the left edge of the chat input while typing and closes with it. You can enable the optional shortcut in player settings.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.37.0.
+
 ## [0.3.0] - 2026-12-14
 
 - Show a personal chat legend below the chat input from player settings or with `/ac channels`. Visibility is saved per world and starts off.
