@@ -8,7 +8,7 @@
 
     <groupId>com.github.devidian</groupId>
     <artifactId>rw-plugin-oz-advanced-chat</artifactId>
-    <version>0.4.1</version>
+    <version>0.4.2</version>
 
     <name>OZAdvancedChat</name>
     <description>Server-scoped public chat for Rising World Manager</description>

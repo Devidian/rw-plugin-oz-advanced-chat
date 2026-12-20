@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.4.2] - 2026-12-20
+
+- The chat legend now appears by default while you type. If you already turned it off, it stays off. Toggle it in player settings or with /ac channels.
+
 ## [0.4.1] - 2026-12-18
 
 - Verified server members with Manager consent can send plain text from the web while their character is offline and the server is connected.
