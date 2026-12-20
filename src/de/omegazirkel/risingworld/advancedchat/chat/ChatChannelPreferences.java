@@ -13,7 +13,7 @@ public final class ChatChannelPreferences {
     private ChatChannelPreferences() {}
 
     public static boolean legendVisible(Player player) {
-        return storage().getBoolean(player.getDbID(), LEGEND).orElse(false);
+        return storage().getBoolean(player.getDbID(), LEGEND).orElse(true);
     }
 
     static void setLegendVisible(Player player, boolean visible) {
